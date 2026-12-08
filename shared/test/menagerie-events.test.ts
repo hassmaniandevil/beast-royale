@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createMatch, mapFor} from '../src/menagerie';
+import {updateCaches} from '../src/menagerie-events';
+
+test('wild caches announce, contest, reward one claimant and cannot pay twice', ()=>{
+  const match=createMatch('rock_tortoise');
+  const map=mapFor(match);
+  match.elapsed=21.9;
+  updateCaches(match,.1,map);
+  assert.equal(match.caches.length,0);
+  match.elapsed=22;
+  updateCaches(match,.1,map);
+  assert.equal(match.caches.length,1);
+  const cache=match.caches[0];
+  assert.equal(cache.state,'announced');
+  assert.ok(Math.hypot(cache.x-match.nextSafeCenter.x,cache.y-match.nextSafeCenter.y)+cache.radius<match.nextSafeRadius);
+  match.obstacles=[];
+  for(const e of match.entities)e.alive=false;
+  const [player,rival]=match.entities;
+  player.alive=rival.alive=true;
+  player.hp=50;player.signatureCd=6;player.defenceCd=4;
+  player.x=cache.x;player.y=cache.y;
+  rival.x=cache.x+30;rival.y=cache.y;
+  match.elapsed=32;
+  updateCaches(match,.25,map);
+  assert.equal(cache.state,'open');
+  assert.equal(cache.contested,true);
+  assert.equal(cache.progress,0);
+  rival.x=cache.x+180;
+  for(let i=0;i<4;i++){match.elapsed+=.2;updateCaches(match,.2,map);}
+  assert.ok(cache.progress>.4&&cache.progress<.7);
+  rival.x=cache.x+30;
+  updateCaches(match,.2,map);
+  assert.equal(cache.contested,true);
+  assert.ok(cache.progress<.5);
+  rival.x=cache.x+200;
+  for(let i=0;i<10;i++){match.elapsed+=.2;updateCaches(match,.2,map);}
+  assert.equal(cache.state,'claimed');
+  assert.equal(cache.claimant,player.id);
+  assert.equal(player.hp,74);
+  assert.ok(player.signatureCd<=.15&&player.defenceCd<=1);
+  assert.ok(match.loot.filter(l=>l.id.startsWith('wild-cache-1-')).length>=2);
+  const total=match.loot.length;
+  updateCaches(match,2,map);
+  assert.equal(player.hp,74);
+  assert.equal(match.loot.length,total);
+  match.elapsed=68;updateCaches(match,.1,map);
+  assert.equal(match.caches.length,2);
+  match.elapsed=108;updateCaches(match,.1,map);
+  assert.equal(match.caches[1].state,'expired');
+});

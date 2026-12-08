@@ -1,0 +1,15 @@
+{
+  "appId": "com.aceunit.beastroyale",
+  "appName": "Beast Royale",
+  "webDir": "client/dist",
+  "backgroundColor": "#13111e",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "backgroundColor": "#13111e"
+  },
+  "android": {
+    "backgroundColor": "#13111e",
+    "allowMixedContent": false
+  }
+}

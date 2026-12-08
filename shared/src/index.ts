@@ -19,3 +19,6 @@ export * from './physics.js';
 
 // Export chaos system
 export * from './chaos.js';
+
+// Menagerie arena rules shared by solo and authoritative room matches.
+export * as Menagerie from './menagerie.js';

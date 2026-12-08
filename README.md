@@ -2,7 +2,21 @@
 
 A web-based absurd party battle royale game. Last beast standing wins!
 
-## Features
+## Beast Royale arenas
+
+The default client opens a landscape battle royale with twelve contestants and sixteen playable fantasy creatures. Pick a beast, choose an entry point, hunt for mutations and healing, conceal yourself in terrain, throw objects, and survive a gradually shrinking danger zone. Each match has a different safe-zone path. The Shattered Menagerie mixes an open-air aviary, grove, feeding paddock and plaza with a keeper hall. Blackstone Breakout connects barred cellblocks and guard halls with open exercise and quarry yards.
+
+Eight beasts are initially available; earn coins and account XP from completed runs to unlock additional beasts, cosmetic armour and optional solo-only primers. In each match, gain XP and choose talents at levels 2–5; signature moves evolve at levels 3 and 5. The account and cosmetics are saved locally in your browser.
+
+Play solo against eleven bots, or enter the same 3–12-character room code as friends. Rooms begin after a 12-second gathering period (or when all twelve seats are taken); bots fill empty seats. A disconnected participant becomes a bot.
+
+Controls are WASD or arrow keys to move, mouse to aim, click or Space to attack, Q for the signature, Shift for defence and E to interact with objects. Move over glowing essence pickups to collect them. On touch screens, use the movement joystick and four action buttons. Turn your phone or tablet to landscape to enter a match.
+
+The simulation is shared by the browser's solo mode and the authoritative room server. The development and preview clients proxy `/menagerie-socket` to port 3001. When hosting the static client separately, set `VITE_MENAGERIE_SOCKET_URL` at build time to your deployed game server's Menagerie WebSocket endpoint.
+
+The original online arena remains accessible at `/online.html`.
+
+## Classic features
 
 - **9-19 players** per match
 - **2-4 minute** rounds
@@ -85,7 +99,7 @@ beast-royale/
 └── README.md
 ```
 
-## Controls
+## Classic controls
 
 ### Desktop
 

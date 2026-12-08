@@ -6,6 +6,7 @@ import { WebSocketServer } from 'ws';
 import { createServer } from 'http';
 import { Matchmaker } from './matchmaker.js';
 import { ConnectionManager } from './connections.js';
+import { MenagerieRooms } from './menagerie.js';
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -41,12 +42,17 @@ const wss = new WebSocketServer({ server: httpServer });
 // Initialize managers
 const connectionManager = new ConnectionManager();
 const matchmaker = new Matchmaker(connectionManager);
+const menagerie = new MenagerieRooms();
 
 // Handle new connections
 wss.on('connection', (socket, request) => {
   const clientIp = request.socket.remoteAddress || 'unknown';
   console.log(`[Server] New connection from ${clientIp}`);
 
+  if (request.url === '/menagerie-socket') {
+    menagerie.connect(socket);
+    return;
+  }
   connectionManager.handleNewConnection(socket, matchmaker);
 });
 
@@ -71,6 +77,7 @@ httpServer.listen(PORT, HOST, () => {
 process.on('SIGTERM', () => {
   console.log('[Server] SIGTERM received, shutting down...');
   matchmaker.shutdown();
+  menagerie.shutdown();
   wss.close();
   httpServer.close();
   process.exit(0);
@@ -79,6 +86,7 @@ process.on('SIGTERM', () => {
 process.on('SIGINT', () => {
   console.log('[Server] SIGINT received, shutting down...');
   matchmaker.shutdown();
+  menagerie.shutdown();
   wss.close();
   httpServer.close();
   process.exit(0);

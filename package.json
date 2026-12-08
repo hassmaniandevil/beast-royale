@@ -14,13 +14,23 @@
     "dev:client": "npm run dev --workspace=client",
     "build": "npm run build --workspaces",
     "start": "npm run start --workspace=server",
-    "clean": "rm -rf node_modules server/node_modules client/node_modules shared/node_modules server/dist client/dist shared/dist"
+    "test:menagerie": "node --import tsx --test shared/test/menagerie*.test.ts client/test/progression.test.ts",
+    "clean": "rm -rf node_modules server/node_modules client/node_modules shared/node_modules server/dist client/dist shared/dist",
+    "mobile:sync": "npm run build && node tools/mobile/prepare.mjs && cap sync",
+    "mobile:ios": "npm run mobile:sync && cap open ios",
+    "mobile:android": "npm run mobile:sync && cap open android"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "concurrently": "^8.2.2",
     "typescript": "^5.3.3"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
   }
 }

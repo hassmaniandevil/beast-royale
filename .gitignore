@@ -9,3 +9,19 @@ node_modules
 build
 dist
 *.tsbuildinfo
+
+# Mobile signing material and local/build outputs (never commit)
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.mobileprovision
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+local.properties
+.gradle/
+android/app/build/
+android/build/
+store/release/

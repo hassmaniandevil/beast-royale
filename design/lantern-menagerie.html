@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Menagerie · Arena Plan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f6e8c4;background:#101321;font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:clamp(18px,5vw,46px)}
+.brand{color:#d5ac64;letter-spacing:.21em;text-transform:uppercase;font-size:.75rem;font-weight:bold}
+h1,h2{font-family:Georgia,serif;line-height:1.1;margin:.2em 0}
+h1{font-size:clamp(2rem,7vw,3.5rem)} p{margin:.5em 0 1em}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+.controls button{border:1px solid #76654c;background:#1c2333;border-radius:6px;padding:6px 10px}
+.controls [aria-pressed=true]{background:#e7bc68;color:#171423;border-color:#e7bc68}
+.map{position:relative;isolation:isolate;background:#151827;border:1px solid #514535;border-radius:12px;aspect-ratio:1.3;overflow:hidden}
+.route{position:absolute;background:#857351;z-index:-1}
+.loop{inset:18% 18%;background:none;border:6px solid #857351;border-radius:18px}
+.diag{width:77%;height:6px;top:50%;left:11.5%;transform:rotate(30deg)}
+.diag:nth-child(3){transform:rotate(-30deg)}
+.room{position:absolute;width:34%;height:30%;border:2px solid var(--light);background:var(--dark);border-radius:8px;box-shadow:inset 0 0 24px #070a12}
+.room strong,.room small{display:block}
+.room small{color:#e1d5bc;font-size:clamp(.62rem,2vw,.82rem)}
+.room[aria-pressed=true]{outline:2px solid #fff2c5;outline-offset:2px}
+.room[data-state=closed]{background:repeating-linear-gradient(135deg,#2b1920 0 8px,#371d24 8px 16px);border-style:dashed}
+.room[data-state=closing]{background:repeating-linear-gradient(135deg,#4d381e 0 8px,#362819 8px 16px)}
+#glass{left:4%;top:5%;--light:#77c8a4;--dark:#224638}
+#powder{right:4%;top:5%;--light:#ed9a71;--dark:#502b28}
+#ticket{left:4%;bottom:5%;--light:#af9be4;--dark:#3d3159}
+#boiler{right:4%;bottom:5%;--light:#8bcae4;--dark:#23495e}
+#ring{left:33%;top:35%;--light:#f5c96c;--dark:#60441f}
+section{margin-top:18px;padding:14px 18px;border-left:2px solid #d5ac64;background:#191e2d}
+section p{margin-bottom:0}
+#phase-note{min-height:3em;color:#d9cfb9}
+.arena-layout{display:grid;gap:18px}
+.arena-layout section{margin-top:0}
+@media (orientation: landscape) and (min-width: 600px){
+  main{max-width:980px}
+  .arena-layout{grid-template-columns:minmax(0, 2fr) minmax(0, 1fr);align-items:start}
+}
+:focus-visible{outline:2px solid white;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">Beast Royale</div>
+<h1>The Lantern Menagerie</h1>
+<p>Explore the routes, cover and weapons in the first arena. On a phone, rotate to landscape before readying up for a match.</p>
+<div class="controls" aria-label="Example round timeline">
+<button type="button" data-phase="0" aria-pressed="true">Start</button>
+<button type="button" data-phase="1" aria-pressed="false">0:45 · Warning</button>
+<button type="button" data-phase="2" aria-pressed="false">0:57 · First closure</button>
+<button type="button" data-phase="3" aria-pressed="false">1:30 · Second warning</button>
+<button type="button" data-phase="4" aria-pressed="false">1:42 · Second closure</button>
+<button type="button" data-phase="5" aria-pressed="false">2:15 · Final contraction</button>
+</div>
+<p id="phase-note" aria-live="polite">Eight beasts spawn across the four outer rooms. Every room has a direct route to The Ring.</p>
+<div class="arena-layout">
+<div class="map" aria-label="Arena routes and rooms">
+<div class="route loop"></div><div class="route diag"></div><div class="route diag"></div>
+<button class="room" id="glass" aria-pressed="false"><strong>Glasshouse</strong><small>Clay pots</small></button>
+<button class="room" id="powder" aria-pressed="true"><strong>Powder Kitchen</strong><small>Powder casks</small></button>
+<button class="room" id="ring" aria-pressed="false"><strong>The Ring</strong><small>Shove gong</small></button>
+<button class="room" id="ticket" aria-pressed="false"><strong>Ticket Yard</strong><small>Brass weights</small></button>
+<button class="room" id="boiler" aria-pressed="false"><strong>Boiler Den</strong><small>Steam valve</small></button>
+</div>
+<section aria-live="polite"><h2 id="room-name">Powder Kitchen</h2><p id="room-detail">Copper counters hide beasts on either side of the aisle. Shove or throw a cask into the lane. On impact it rattles for 0.6 seconds before it bursts.</p></section>
+</div>
+</main>
+<script>
+const rooms = [...document.querySelectorAll('.room')];
+const phaseButtons = [...document.querySelectorAll('[data-phase]')];
+const details = {
+  glass: 'Tall planters break sightlines, with a clear side lane for flanks. A thrown clay pot breaks on impact and leaves a temporary slick.',
+  powder: 'Copper counters hide beasts on either side of the aisle. Shove or throw a cask into the lane. On impact it rattles for 0.6 seconds before it bursts.',
+  ring: 'Four gates lead into the gold-lit final arena. Two permanent pillars break sightlines. Strike the one-use gong to send a shove down the marked inlay.',
+  ticket: 'Solid ticket booths cover two approaches. Toss a brass weight to flinch a target, or break a crate to open a firing lane.',
+  boiler: 'A boiler blocks the middle route. Turn the valve to mark one lane for a short steam blast, then cut around the dogleg.'
+};
+const phases = [
+  'Eight beasts spawn across the four outer rooms. Every room has a direct route to The Ring.',
+  'The Glasshouse and Powder Kitchen flash amber in this example. Beasts have 12 seconds to get out.',
+  'The northern rooms fill with smoke. Their doors allow exits only. The southern route stays open.',
+  'Ticket Yard and Boiler Den flash amber. Their direct gates still offer a route into The Ring.',
+  'Both outer pairs are now closed. Four routes lead out of the smoke and into The Ring.',
+  'The gold ring contracts over 30 seconds. Both pillars remain in play. Last beast standing wins.'
+];
+for (const room of rooms) {
+  room.addEventListener('click', () => {
+    for (const other of rooms) other.setAttribute('aria-pressed', other === room);
+    document.querySelector('#room-name').textContent = room.querySelector('strong').textContent;
+    document.querySelector('#room-detail').textContent = details[room.id];
+  });
+}
+for (const button of phaseButtons) {
+  button.addEventListener('click', () => {
+    const phase = Number(button.dataset.phase);
+    for (const other of phaseButtons) other.setAttribute('aria-pressed', other === button);
+    document.querySelector('#phase-note').textContent = phases[phase];
+    for (const room of rooms) {
+      const northern = room.id === 'glass' || room.id === 'powder';
+      const closed = room.id !== 'ring' && (phase >= 4 || (phase >= 2 && northern));
+      const closing = (phase === 1 && northern) || (phase === 3 && !northern && room.id !== 'ring')
+        || (phase === 5 && room.id === 'ring');
+      room.dataset.state = closed ? 'closed' : closing ? 'closing' : 'open';
+    }
+  });
+}
+</script>
+</body>
+</html>
